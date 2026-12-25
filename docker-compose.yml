@@ -1,0 +1,15 @@
+services:
+  rebarviz:
+    build: .
+    container_name: rebarviz
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # 可选：也可以在网页「设置」里直接填 API Key（存浏览器本地）
+      # 这里配置的是服务端 /api/chat 代理的兜底 Key
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      KIMI_API_KEY: ${KIMI_API_KEY:-}
+      MIMO_API_KEY: ${MIMO_API_KEY:-}
+      MIMO_TOKEN_KEY: ${MIMO_TOKEN_KEY:-}
