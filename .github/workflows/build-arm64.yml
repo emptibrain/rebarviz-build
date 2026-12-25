@@ -19,6 +19,11 @@ jobs:
       - name: Clone RebarViz upstream
         run: git clone --depth 1 https://github.com/BruceLee1024/RebarViz.git src
 
+      - name: Apply local patches
+        run: |
+          cp -r build/patch/overlay/. src/
+          while IFS= read -r f; do [ -n "$f" ] && rm -f "src/$f"; done < build/patch/remove.txt
+
       - name: Inject deployment files
         run: cp build/Dockerfile build/.dockerignore src/
 
