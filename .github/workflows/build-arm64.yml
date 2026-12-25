@@ -1,0 +1,39 @@
+name: Build RebarViz arm64 image
+
+# GitHub 官方 arm64 runner（公共仓库免费），构建不占用 NAS 内存
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout build config
+        uses: actions/checkout@v4
+        with:
+          path: build
+
+      - name: Clone RebarViz upstream
+        run: git clone --depth 1 https://github.com/BruceLee1024/RebarViz.git src
+
+      - name: Inject deployment files
+        run: cp build/Dockerfile build/.dockerignore src/
+
+      - name: Build arm64 image
+        working-directory: src
+        run: |
+          docker build -t rebarviz:arm64 .
+          docker save rebarviz:arm64 | gzip -1 > ../rebarviz-arm64.tar.gz
+          ls -lh ../rebarviz-arm64.tar.gz
+
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: arm64-latest
+          name: RebarViz arm64 image
+          files: rebarviz-arm64.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
